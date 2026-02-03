@@ -1,3 +1,4 @@
+/// <reference path="../types/json-logic-js.d.ts" />
 import jsonLogic from "json-logic-js";
 import type { RuleType } from "../schema/ruleDataElements";
 import { getPathsForRuleType } from "../schema/ruleDataElements";

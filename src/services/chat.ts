@@ -1,9 +1,12 @@
 import OpenAI from "openai";
 import { getSchemaForSystemPrompt } from "../schema";
 
-const apiKey = process.env.OPENAI_API_KEY;
-const baseURL = process.env.OPENAI_BASE_URL; // e.g. AIML API endpoint
+const apiKey = process.env.AIMLAPI ?? process.env.OPENAI_API_KEY;
+const baseURL = process.env.OPENAI_BASE_URL; // e.g. https://api.aimlapi.com/v1
 const model = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
+const temperature = process.env.OPENAI_TEMPERATURE
+  ? parseFloat(process.env.OPENAI_TEMPERATURE)
+  : 0.7;
 
 const client = apiKey
   ? new OpenAI({ apiKey, baseURL: baseURL || undefined })
@@ -38,7 +41,7 @@ export interface ChatMessage {
 
 export async function getChatResponse(messages: ChatMessage[]): Promise<string> {
   if (!client) {
-    throw new Error("OPENAI_API_KEY is not set");
+    throw new Error("AIMLAPI or OPENAI_API_KEY is not set");
   }
   const systemPrompt = buildSystemPrompt();
   const apiMessages: OpenAI.Chat.ChatCompletionMessageParam[] = [
@@ -52,6 +55,7 @@ export async function getChatResponse(messages: ChatMessage[]): Promise<string> 
     model,
     messages: apiMessages,
     max_tokens: 1024,
+    temperature,
   });
   const choice = completion.choices[0];
   if (!choice?.message?.content) {
