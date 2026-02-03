@@ -1,11 +1,17 @@
 import { Router, Request, Response } from "express";
+import mongoose from "mongoose";
 import { Conversation } from "../models";
-import { getChatResponse } from "../services/chat";
 import {
   createConversationSchema,
   sendMessageSchema,
 } from "../schema";
-import mongoose from "mongoose";
+import { getChatResponse } from "../services/chat";
+import { extractRuleFromMessages } from "../services/ruleExtract";
+import {
+  validateRule,
+  explainRule,
+  testRuleOnSampleData,
+} from "../services/ruleEngine";
 
 const router = Router();
 
@@ -90,6 +96,62 @@ router.get("/:id", async (req: Request, res: Response) => {
     currentRuleDraft: conversation.currentRuleDraft,
     createdAt: conversation.createdAt,
     updatedAt: conversation.updatedAt,
+  });
+});
+
+router.post("/:id/generate-rule", async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ error: "Invalid conversation id" });
+  }
+  const conversation = await Conversation.findById(id);
+  if (!conversation) {
+    return res.status(404).json({ error: "Conversation not found" });
+  }
+  if (!conversation.messages.length) {
+    return res.status(400).json({ error: "No messages in conversation" });
+  }
+  const extracted = await extractRuleFromMessages(conversation.messages);
+  if (!extracted.ok) {
+    return res.json({
+      valid: false,
+      errors: [extracted.error],
+      explanation: null,
+      sampleResults: null,
+      ruleType: null,
+      condition: null,
+      action: null,
+      name: null,
+      description: null,
+    });
+  }
+  const { rule } = extracted;
+  const validation = validateRule(rule.condition, rule.ruleType);
+  if (!validation.valid) {
+    return res.json({
+      valid: false,
+      errors: validation.errors,
+      explanation: null,
+      sampleResults: null,
+      ruleType: rule.ruleType,
+      condition: rule.condition,
+      action: rule.action,
+      name: rule.name,
+      description: rule.description,
+    });
+  }
+  const explanation = explainRule(rule.condition);
+  const sampleResults = testRuleOnSampleData(rule.condition, rule.ruleType);
+  return res.json({
+    valid: true,
+    errors: [],
+    explanation,
+    sampleResults,
+    ruleType: rule.ruleType,
+    condition: rule.condition,
+    action: rule.action,
+    name: rule.name,
+    description: rule.description,
   });
 });
 

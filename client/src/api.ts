@@ -51,3 +51,80 @@ export async function getConversation(conversationId: string): Promise<Conversat
   }
   return res.json();
 }
+
+export interface RulePreview {
+  valid: boolean;
+  errors: string[];
+  explanation: string | null;
+  sampleResults: Array<{ contextSummary: string; result: unknown }> | null;
+  ruleType: string | null;
+  condition: Record<string, unknown> | null;
+  action: Record<string, unknown> | null;
+  name: string | null;
+  description: string | null;
+}
+
+export async function generateRuleFromConversation(
+  conversationId: string
+): Promise<RulePreview> {
+  const res = await fetch(
+    `${API_BASE}/conversations/${conversationId}/generate-rule`,
+    { method: "POST" }
+  );
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || "Failed to generate rule");
+  }
+  return res.json();
+}
+
+export interface Rule {
+  id: string;
+  name: string;
+  description?: string;
+  ruleType: string;
+  condition: Record<string, unknown>;
+  action: Record<string, unknown>;
+  enabled: boolean;
+  orgId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function createRule(body: {
+  name: string;
+  description?: string;
+  ruleType: string;
+  condition: Record<string, unknown>;
+  action?: Record<string, unknown>;
+  enabled?: boolean;
+  orgId: string;
+}): Promise<Rule> {
+  const res = await fetch(`${API_BASE}/rules`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || err.details || "Failed to save rule");
+  }
+  return res.json();
+}
+
+export async function getRules(orgId: string): Promise<Rule[]> {
+  const res = await fetch(`${API_BASE}/rules?orgId=${encodeURIComponent(orgId)}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || "Failed to load rules");
+  }
+  return res.json();
+}
+
+export async function deleteRule(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/rules/${id}`, { method: "DELETE" });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || "Failed to delete rule");
+  }
+}
