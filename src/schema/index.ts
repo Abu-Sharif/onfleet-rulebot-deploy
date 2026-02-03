@@ -18,6 +18,8 @@ export {
   conversationMessageSchema,
   jsonLogicSchema,
   previewRuleSchema,
+  extractedRuleSchema,
+  extractedRuleConditionSchema,
   type RuleType,
   type ConversationMessage,
   type CreateConversationBody,
@@ -28,4 +30,5 @@ export {
   type EvaluateRequestBody,
   type JsonLogic,
   type PreviewRuleBody,
+  type ExtractedRuleStructured,
 } from "./validation";

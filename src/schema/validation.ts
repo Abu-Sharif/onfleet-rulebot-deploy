@@ -61,3 +61,21 @@ export const previewRuleSchema = z.object({
   action: z.record(z.unknown()).optional(),
 });
 export type PreviewRuleBody = z.infer<typeof previewRuleSchema>;
+
+// Structured rule extraction schema (from GenAI principles)
+export const extractedRuleConditionSchema = z.object({
+  field: z.string(),
+  operator: z.enum([">", "<", ">=", "<=", "==", "!=", "===", "!=="]),
+  value: z.union([z.number(), z.string(), z.boolean()]),
+});
+
+export const extractedRuleSchema = z.object({
+  ruleType: ruleTypeSchema,
+  conditions: z.array(extractedRuleConditionSchema),
+  primaryProvider: z.enum(["doordash", "uber"]).optional(),
+  fallbackProvider: z.enum(["doordash", "uber"]).nullable().optional(),
+  confidence: z.number().min(0).max(1).optional(),
+  name: z.string().optional(),
+  description: z.string().optional(),
+});
+export type ExtractedRuleStructured = z.infer<typeof extractedRuleSchema>;
