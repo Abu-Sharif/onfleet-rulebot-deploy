@@ -54,3 +54,10 @@ export type EvaluateRequestBody = z.infer<typeof evaluateRequestSchema>;
 
 export const jsonLogicSchema = z.record(z.unknown());
 export type JsonLogic = z.infer<typeof jsonLogicSchema>;
+
+export const previewRuleSchema = z.object({
+  ruleType: ruleTypeSchema,
+  condition: z.record(z.unknown()),
+  action: z.record(z.unknown()).optional(),
+});
+export type PreviewRuleBody = z.infer<typeof previewRuleSchema>;
