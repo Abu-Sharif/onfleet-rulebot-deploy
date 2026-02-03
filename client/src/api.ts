@@ -107,7 +107,18 @@ export async function createRule(body: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new Error(err.error || err.details || "Failed to save rule");
+    // Format validation errors
+    let errorMsg = err.error || "Failed to save rule";
+    if (err.details && typeof err.details === "object") {
+      const detailsStr = Object.entries(err.details)
+        .map(([field, errors]) => {
+          const errorList = Array.isArray(errors) ? errors.join(", ") : String(errors);
+          return `${field}: ${errorList}`;
+        })
+        .join("; ");
+      errorMsg = `${errorMsg} (${detailsStr})`;
+    }
+    throw new Error(errorMsg);
   }
   return res.json();
 }

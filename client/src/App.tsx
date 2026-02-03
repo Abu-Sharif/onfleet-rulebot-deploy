@@ -111,15 +111,17 @@ function App() {
     setSavingRule(true);
     setError(null);
     try {
-      await createRule({
+      const ruleData = {
         name,
         description: description ?? undefined,
         ruleType,
         condition,
-        action: action ?? {},
+        action: (action && typeof action === "object" && !Array.isArray(action)) ? action : {},
         enabled: true,
         orgId: conversation.orgId,
-      });
+      };
+      console.log("Saving rule:", ruleData);
+      await createRule(ruleData);
       setSuccessMessage(`Rule "${name}" saved.`);
       setRulePreview(null);
       await fetchRules();

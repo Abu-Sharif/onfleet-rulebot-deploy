@@ -67,6 +67,7 @@ router.post("/:id/messages", async (req: Request, res: Response) => {
       message: { role: "assistant" as const, content: assistantContent },
       conversation: {
         id: conversation._id.toString(),
+        orgId: conversation.orgId.toString(),
         messages: conversation.messages,
         status: conversation.status,
       },

@@ -5,6 +5,13 @@ import { getPathsForRuleType } from "../schema/ruleDataElements";
 
 type JsonLogicNode = Record<string, unknown> | unknown[];
 
+// Normalize array indices in var paths so that paths like
+// "provider_quotes[0].fee" match schema entries like "provider_quotes[].fee".
+function normalizeArrayIndices(path: string): string {
+  // Replace [0], [1], [123], etc. with []
+  return path.replace(/\[\d+\]/g, "[]");
+}
+
 function collectVarPaths(node: unknown, out: Set<string>): void {
   if (node === null || node === undefined) return;
   if (typeof node !== "object") return;
@@ -37,9 +44,17 @@ export function validateRule(
   const usedPaths = new Set<string>();
   collectVarPaths(condition, usedPaths);
   const errors: string[] = [];
-  for (const path of usedPaths) {
-    if (!allowedPaths.has(path)) {
-      errors.push(`Field "${path}" is not available for rule type "${ruleType}"`);
+  for (const rawPath of usedPaths) {
+    // Check exact match first
+    if (allowedPaths.has(rawPath)) {
+      continue;
+    }
+    // Then check normalized form for array indices
+    const normalized = normalizeArrayIndices(rawPath);
+    if (!allowedPaths.has(normalized)) {
+      errors.push(
+        `Field "${rawPath}" is not available for rule type "${ruleType}"`
+      );
     }
   }
   return {
