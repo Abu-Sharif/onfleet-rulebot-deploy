@@ -30,7 +30,7 @@ export const createRuleSchema = z.object({
   description: z.string().optional(),
   ruleType: ruleTypeSchema,
   condition: z.record(z.unknown()),
-  action: z.record(z.unknown()),
+  action: z.record(z.unknown()).default({}),
   enabled: z.boolean().default(true),
   orgId: z.string().min(1, "orgId is required"),
 });
