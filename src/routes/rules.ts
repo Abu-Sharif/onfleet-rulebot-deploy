@@ -5,8 +5,14 @@ import {
   previewRuleSchema,
   createRuleSchema,
   updateRuleSchema,
+  evaluateRequestSchema,
 } from "../schema";
-import { validateRule, explainRule, testRuleOnSampleData } from "../services/ruleEngine";
+import {
+  validateRule,
+  explainRule,
+  testRuleOnSampleData,
+  evaluateRule,
+} from "../services/ruleEngine";
 
 const router = Router();
 
@@ -52,6 +58,57 @@ router.post("/preview", async (req: Request, res: Response) => {
     explanation,
     sampleResults,
     condition,
+  });
+});
+
+router.post("/evaluate", async (req: Request, res: Response) => {
+  const parsed = evaluateRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: "Validation failed",
+      details: parsed.error.flatten().fieldErrors,
+    });
+  }
+  const { orgId, ruleType, context } = parsed.data;
+  if (!mongoose.Types.ObjectId.isValid(orgId)) {
+    return res.status(400).json({ error: "Invalid orgId" });
+  }
+  const rules = await Rule.find({
+    orgId: new mongoose.Types.ObjectId(orgId),
+    enabled: true,
+    ruleType,
+  }).sort({ createdAt: 1 });
+  for (const rule of rules) {
+    const result = evaluateRule(rule.condition, context);
+    const truthy =
+      result !== null &&
+      result !== undefined &&
+      result !== "" &&
+      (typeof result !== "object" || (Array.isArray(result) ? result.length > 0 : Object.keys(result as object).length > 0));
+    if (truthy) {
+      const response: Record<string, unknown> = {
+        result,
+        matchedRule: {
+          id: rule._id.toString(),
+          name: rule.name,
+        },
+        reason: explainRule(rule.condition),
+      };
+      if (ruleType === "provider_selection" && typeof result === "string") {
+        response.selectedProvider = result;
+      }
+      if (ruleType === "quote_evaluation") {
+        response.selectedQuote = result;
+      }
+      return res.json(response);
+    }
+  }
+  return res.json({
+    result: null,
+    selectedProvider: null,
+    selectedQuote: null,
+    matchedRule: null,
+    reason: "No rule matched",
   });
 });
 
