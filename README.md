@@ -29,6 +29,7 @@ Create a `.env` in the project root (same folder as `package.json`):
 MONGODB_URI=mongodb://localhost:27017/onfleet-rules
 PORT=3001
 AIMLAPI=your_api_key_here      # or OPENAI_API_KEY
+OPENAI_BASE_URL=https://api.aimlapi.com/v1   # optional; for AIML API or other providers
 OPENAI_MODEL=gpt-4o-mini
 OPENAI_TEMPERATURE=0.7
 ```
@@ -315,7 +316,7 @@ AIMLAPI=your_api_key_here          # preferred in this code
 
 # Optional: custom base URL (for non-OpenAI providers)
 # e.g. https://api.aimlapi.com/v1
-OPENAI_BASE_URL=
+OPENAI_BASE_URL=https://api.aimlapi.com/v1
 
 # Model + generation behavior
 OPENAI_MODEL=gpt-4o-mini
