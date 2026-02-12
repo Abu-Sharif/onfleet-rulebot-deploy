@@ -11,7 +11,6 @@ import {
   type RulePreview,
   type Rule,
 } from "./api";
-import "./App.css";
 
 const DEFAULT_ORG_ID = "000000000000000000000001";
 
@@ -142,15 +141,15 @@ function App() {
   };
 
   return (
-    <div className="app">
-      <header className="header">
-        <h1>Rulebot</h1>
-        <p className="tagline">Create delivery routing rules in plain English</p>
+    <div className="max-w-2xl mx-auto p-6 min-h-screen flex flex-col">
+      <header className="mb-8">
+        <h1 className="m-0 mb-1 text-2xl font-semibold tracking-tight">Rulebot</h1>
+        <p className="m-0 text-zinc-400 text-[0.95rem]">Create delivery routing rules in plain English</p>
       </header>
 
       {!conversation ? (
-        <div className="start-section">
-          <label className="org-label">
+        <div className="flex flex-col gap-4 mt-8">
+          <label className="flex flex-col gap-1.5 text-sm text-zinc-400">
             Organization ID
             <input
               type="text"
@@ -158,47 +157,61 @@ function App() {
               onChange={(e) => setOrgId(e.target.value)}
               placeholder="e.g. 000000000000000000000001"
               disabled={loading}
+              className="input"
             />
           </label>
-          <button onClick={startConversation} disabled={loading} className="btn btn-primary">
+          <button
+            onClick={startConversation}
+            disabled={loading}
+            className="btn-primary"
+          >
             {loading ? "Starting…" : "Start conversation"}
           </button>
-          {error && <p className="error">{error}</p>}
+          {error && <p className="text-error">{error}</p>}
         </div>
       ) : (
         <>
-          <div className="chat-section">
-            <div className="chat-actions">
+          <div className="flex-1 flex flex-col min-h-0">
+            <div className="mb-3">
               <button
                 onClick={handlePreviewRule}
                 disabled={loading || generatingRule || messages.length === 0}
-                className="btn btn-secondary"
+                className="btn-secondary"
               >
                 {generatingRule ? "Generating…" : "Preview rule"}
               </button>
             </div>
-            <div className="chat-messages">
+            <div className="flex-1 overflow-y-auto py-2 flex flex-col gap-4">
               {messages.length === 0 && (
-                <p className="placeholder">
+                <p className="text-muted">
                   Say what rule you want, e.g. “Route expensive orders to DoorDash”
                 </p>
               )}
               {messages.map((msg, i) => (
-                <div key={i} className={`message message--${msg.role}`}>
-                  <span className="message-role">
+                <div
+                  key={i}
+                  className={`flex flex-col gap-1 max-w-[90%] ${msg.role === "user" ? "self-end items-end" : "self-start"}`}
+                >
+                  <span className="chat-role">
                     {msg.role === "user" ? "You" : "Rulebot"}
                   </span>
-                  <div className="message-content">{msg.content}</div>
+                  <div
+                    className={msg.role === "user" ? "chat-user" : "chat-assistant"}
+                  >
+                    {msg.content}
+                  </div>
                 </div>
               ))}
               {loading && (
-                <div className="message message--assistant">
-                  <span className="message-role">Rulebot</span>
-                  <div className="message-content typing">…</div>
+                <div className="flex flex-col gap-1 max-w-[90%] self-start">
+                  <span className="chat-role">Rulebot</span>
+                  <div className="chat-assistant text-zinc-500">
+                    …
+                  </div>
                 </div>
               )}
             </div>
-            <div className="chat-input-row">
+            <div className="flex gap-3 py-4 border-t border-zinc-800 mt-auto">
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -206,48 +219,53 @@ function App() {
                 placeholder="Type your message…"
                 rows={2}
                 disabled={loading}
-                className="chat-input"
+                className="textarea"
               />
               <button
                 onClick={handleSend}
                 disabled={loading || !input.trim()}
-                className="btn btn-send"
+                className="btn-send"
               >
                 Send
               </button>
             </div>
-            {error && <p className="error inline-error">{error}</p>}
+            {error && <p className="text-error-inline">{error}</p>}
             {successMessage && (
-              <p className="success inline-success">{successMessage}</p>
+              <p className="text-success">{successMessage}</p>
             )}
           </div>
 
           {rulePreview && (
-            <div className="preview-panel">
-              <h3>Rule preview</h3>
+            <div className="mt-6 card-padded">
+              <h3 className="section-title">Rule preview</h3>
               {!rulePreview.valid ? (
                 <>
-                  <p className="error">
+                  <p className="text-error">
                     {rulePreview.errors?.length
                       ? rulePreview.errors.join(". ")
                       : "Could not generate a valid rule."}
                   </p>
-                  <button onClick={handleCancelPreview} className="btn btn-secondary">
+                  <button
+                    onClick={handleCancelPreview}
+                    className="mt-2 btn-secondary"
+                  >
                     Close
                   </button>
                 </>
               ) : (
                 <>
                   {rulePreview.name && (
-                    <p className="preview-name">{rulePreview.name}</p>
+                    <p className="font-semibold m-0 mb-2">{rulePreview.name}</p>
                   )}
                   {rulePreview.explanation && (
-                    <p className="preview-explanation">{rulePreview.explanation}</p>
+                    <p className="m-0 mb-4 text-zinc-400 text-[0.95rem] leading-relaxed">
+                      {rulePreview.explanation}
+                    </p>
                   )}
                   {rulePreview.sampleResults && rulePreview.sampleResults.length > 0 && (
-                    <div className="preview-samples">
+                    <div className="mb-4 text-sm text-zinc-400">
                       <span>Sample results:</span>
-                      <ul>
+                      <ul className="my-1 ml-5 p-0 list-disc">
                         {rulePreview.sampleResults.map((s, i) => (
                           <li key={i}>
                             {s.contextSummary} → {String(s.result)}
@@ -256,18 +274,18 @@ function App() {
                       </ul>
                     </div>
                   )}
-                  <div className="preview-actions">
+                  <div className="flex gap-3 mt-4">
                     <button
                       onClick={handleConfirmRule}
                       disabled={savingRule}
-                      className="btn btn-primary"
+                      className="btn-primary"
                     >
                       {savingRule ? "Saving…" : "Confirm & save"}
                     </button>
                     <button
                       onClick={handleCancelPreview}
                       disabled={savingRule}
-                      className="btn btn-secondary"
+                      className="btn-secondary"
                     >
                       Cancel
                     </button>
@@ -277,26 +295,35 @@ function App() {
             </div>
           )}
 
-          <div className="rules-section">
-            <h3>Saved rules</h3>
+          <div className="mt-8 pt-6 border-t border-zinc-800">
+            <h3 className="section-title">Saved rules</h3>
             {rules.length === 0 ? (
-              <p className="placeholder">No rules yet. Create one via the chat above.</p>
+              <p className="text-muted">
+                No rules yet. Create one via the chat above.
+              </p>
             ) : (
-              <ul className="rules-list">
+              <ul className="list-none m-0 p-0 flex flex-col gap-3">
                 {rules.map((r) => (
-                  <li key={r.id} className="rule-item">
+                  <li
+                    key={r.id}
+                    className="rule-item"
+                  >
                     <div>
-                      <strong>{r.name}</strong>
-                      <span className="rule-type">{r.ruleType}</span>
+                      <strong className="mr-2">{r.name}</strong>
+                      <span className="text-xs text-zinc-500 mr-2">{r.ruleType}</span>
                       {r.enabled ? (
-                        <span className="rule-badge enabled">On</span>
+                        <span className="rule-badge-enabled">
+                          On
+                        </span>
                       ) : (
-                        <span className="rule-badge">Off</span>
+                        <span className="rule-badge">
+                          Off
+                        </span>
                       )}
                     </div>
                     <button
                       onClick={() => handleDeleteRule(r.id)}
-                      className="btn btn-danger"
+                      className="btn-danger"
                       title="Delete rule"
                     >
                       Delete

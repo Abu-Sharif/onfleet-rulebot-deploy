@@ -1,17 +1,87 @@
-* {
-  box-sizing: border-box;
+@import "tailwindcss";
+
+/*
+  Component classes cheat sheet (defined in @layer components below)
+  Buttons:   .btn-primary  .btn-secondary  .btn-send  .btn-danger
+  Form:      .input  .textarea
+  Chat:      .chat-user  .chat-assistant  .chat-role
+  Surfaces:  .card-padded  .rule-item
+  Feedback:  .text-error  .text-error-inline  .text-success  .text-muted
+  Headings:  .section-title
+  Badges:    .rule-badge  .rule-badge-enabled
+*/
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0f0f12;
+    color: #e4e4e7;
+    min-height: 100vh;
+  }
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  background: #0f0f12;
-  color: #e4e4e7;
-  min-height: 100vh;
-}
-
-#root {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+@layer components {
+  .btn-primary {
+    @apply rounded-lg text-base font-medium cursor-pointer border-0 transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed py-2.5 px-5 bg-indigo-500 text-white hover:bg-indigo-600 self-start;
+  }
+  .btn-secondary {
+    @apply rounded-lg text-base font-medium cursor-pointer border-0 transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed py-2.5 px-5 bg-zinc-700 text-zinc-200 hover:bg-zinc-600;
+  }
+  .btn-send {
+    @apply rounded-lg text-base font-medium cursor-pointer border-0 transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed shrink-0 self-end py-2.5 px-5 bg-indigo-500 text-white hover:bg-indigo-600;
+  }
+  .btn-danger {
+    @apply rounded-lg text-base font-medium cursor-pointer border-0 transition-colors duration-150 disabled:opacity-60 disabled:cursor-not-allowed py-1.5 px-3 text-sm bg-red-600 text-white hover:bg-red-700;
+  }
+  .input {
+    @apply px-3 py-2.5 border border-zinc-700 rounded-lg bg-zinc-900 text-zinc-200 text-base focus:outline-none focus:border-indigo-500 placeholder:text-zinc-500 disabled:opacity-60;
+  }
+  .textarea {
+    @apply flex-1 py-3 px-4 border border-zinc-700 rounded-[10px] bg-zinc-900 text-zinc-200 text-base font-[inherit] resize-none focus:outline-none focus:border-indigo-500 placeholder:text-zinc-500 disabled:opacity-60;
+  }
+  .chat-user {
+    @apply py-3 px-4 rounded-xl text-[0.95rem] leading-relaxed whitespace-pre-wrap break-words bg-indigo-500 text-white;
+  }
+  .chat-assistant {
+    @apply py-3 px-4 rounded-xl text-[0.95rem] leading-relaxed whitespace-pre-wrap break-words bg-zinc-800 border border-zinc-700;
+  }
+  .chat-role {
+    @apply text-xs text-zinc-500 uppercase tracking-wider;
+  }
+  .card-padded {
+    @apply p-5 bg-zinc-900 border border-zinc-700 rounded-xl;
+  }
+  .rule-item {
+    @apply flex items-center justify-between py-3 px-4 bg-zinc-900 border border-zinc-700 rounded-lg;
+  }
+  .text-error {
+    @apply text-red-400 text-sm m-0;
+  }
+  .text-error-inline {
+    @apply text-red-400 text-sm m-0 mt-2;
+  }
+  .text-success {
+    @apply text-green-400 text-sm m-0 mt-2;
+  }
+  .text-muted {
+    @apply text-zinc-500 text-[0.95rem] m-0 py-4;
+  }
+  .section-title {
+    @apply m-0 mb-4 text-lg font-semibold;
+  }
+  .rule-badge {
+    @apply text-[0.7rem] py-0.5 px-1.5 rounded bg-zinc-700 text-zinc-400;
+  }
+  .rule-badge-enabled {
+    @apply text-[0.7rem] py-0.5 px-1.5 rounded bg-green-800 text-green-400;
+  }
 }
