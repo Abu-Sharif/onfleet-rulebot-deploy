@@ -2,9 +2,11 @@ export {
   getRuleDataElements,
   getPathsForRuleType,
   getSchemaForSystemPrompt,
+  getFormFieldsForPaths,
   loadRuleDataElements,
   type DataElement,
   type DataElementProperty,
+  type FormFieldConfig,
 } from "./ruleDataElements";
 
 export {
@@ -15,6 +17,7 @@ export {
   createRuleSchema,
   updateRuleSchema,
   evaluateRequestSchema,
+  testRuleRequestSchema,
   conversationMessageSchema,
   jsonLogicSchema,
   previewRuleSchema,
@@ -28,6 +31,7 @@ export {
   type CreateRuleBody,
   type UpdateRuleBody,
   type EvaluateRequestBody,
+  type TestRuleRequestBody,
   type JsonLogic,
   type PreviewRuleBody,
   type ExtractedRuleStructured,

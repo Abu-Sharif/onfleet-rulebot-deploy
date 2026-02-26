@@ -31,6 +31,13 @@ function collectVarPaths(node: unknown, out: Set<string>): void {
   }
 }
 
+/** Returns the set of data paths (var) used in a JSONLogic condition. */
+export function getUsedPaths(condition: Record<string, unknown>): string[] {
+  const paths = new Set<string>();
+  collectVarPaths(condition, paths);
+  return Array.from(paths).sort();
+}
+
 export interface ValidationResult {
   valid: boolean;
   errors: string[];

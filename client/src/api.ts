@@ -56,12 +56,36 @@ export interface RulePreview {
   valid: boolean;
   errors: string[];
   explanation: string | null;
-  sampleResults: Array<{ contextSummary: string; result: unknown }> | null;
+  usedPaths: string[] | null;
   ruleType: string | null;
   condition: Record<string, unknown> | null;
   action: Record<string, unknown> | null;
   name: string | null;
   description: string | null;
+}
+
+export interface FormFieldConfig {
+  path: string;
+  label: string;
+  inputType: "dollars" | "number" | "text" | "select" | "checkbox";
+  defaultValue: string | number | boolean;
+  options?: { value: string; label: string }[];
+  hint?: string;
+}
+
+export interface TestTemplate {
+  usedPaths: string[];
+  defaultContext: Record<string, unknown>;
+  ruleType: string;
+  fields: FormFieldConfig[];
+}
+
+export interface TestResult {
+  result: unknown;
+  matched: boolean;
+  reason: string;
+  selectedProvider?: string | null;
+  selectedQuote?: unknown;
 }
 
 export async function generateRuleFromConversation(
@@ -138,4 +162,29 @@ export async function deleteRule(id: string): Promise<void> {
     const err = await res.json().catch(() => ({ error: res.statusText }));
     throw new Error(err.error || "Failed to delete rule");
   }
+}
+
+export async function getTestTemplate(ruleId: string): Promise<TestTemplate> {
+  const res = await fetch(`${API_BASE}/rules/${ruleId}/test-template`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || "Failed to load test template");
+  }
+  return res.json();
+}
+
+export async function testRule(
+  ruleId: string,
+  context: Record<string, unknown>
+): Promise<TestResult> {
+  const res = await fetch(`${API_BASE}/rules/${ruleId}/test`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ context }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ error: res.statusText }));
+    throw new Error(err.error || "Failed to test rule");
+  }
+  return res.json();
 }

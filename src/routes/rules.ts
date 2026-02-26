@@ -6,12 +6,14 @@ import {
   createRuleSchema,
   updateRuleSchema,
   evaluateRequestSchema,
+  testRuleRequestSchema,
+  getFormFieldsForPaths,
 } from "../schema";
 import {
   validateRule,
   explainRule,
-  testRuleOnSampleData,
   evaluateRule,
+  getUsedPaths,
 } from "../services/ruleEngine";
 
 const router = Router();
@@ -46,17 +48,17 @@ router.post("/preview", async (req: Request, res: Response) => {
       valid: false,
       errors: validation.errors,
       explanation: null,
-      sampleResults: null,
+      usedPaths: null,
       condition,
     });
   }
   const explanation = explainRule(condition);
-  const sampleResults = testRuleOnSampleData(condition, ruleType);
+  const usedPaths = getUsedPaths(condition);
   return res.json({
     valid: true,
     errors: [],
     explanation,
-    sampleResults,
+    usedPaths,
     condition,
   });
 });
@@ -83,6 +85,7 @@ router.post("/evaluate", async (req: Request, res: Response) => {
     const truthy =
       result !== null &&
       result !== undefined &&
+      result !== false &&
       result !== "" &&
       (typeof result !== "object" || (Array.isArray(result) ? result.length > 0 : Object.keys(result as object).length > 0));
     if (truthy) {
@@ -110,6 +113,93 @@ router.post("/evaluate", async (req: Request, res: Response) => {
     matchedRule: null,
     reason: "No rule matched",
   });
+});
+
+function buildDefaultTestContext(ruleType: string): Record<string, unknown> {
+  const base: Record<string, unknown> = {
+    order: {
+      order_value: 20000,
+      task_id: "test-order-1",
+      hub_id: "hub_1",
+      dropoff_requirements: {
+        proof_of_delivery: false,
+        age_verification: false,
+        signature: false,
+      },
+    },
+    distance_km: 5.2,
+  };
+  if (ruleType === "quote_evaluation") {
+    return {
+      ...base,
+      provider_quotes: [
+        { provider: "doordash", fee: 1200, quote_id: "q-1" },
+        { provider: "uber", fee: 1500, quote_id: "q-2" },
+      ],
+    };
+  }
+  return base;
+}
+
+router.get("/:id/test-template", async (req: Request, res: Response) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ error: "Invalid rule id" });
+  }
+  const rule = await Rule.findById(id);
+  if (!rule) {
+    return res.status(404).json({ error: "Rule not found" });
+  }
+  const usedPaths = getUsedPaths(rule.condition);
+  const defaultContext = buildDefaultTestContext(rule.ruleType);
+  const fields = getFormFieldsForPaths(usedPaths, rule.ruleType);
+  return res.json({
+    usedPaths,
+    defaultContext,
+    ruleType: rule.ruleType,
+    fields,
+  });
+});
+
+router.post("/:id/test", async (req: Request, res: Response) => {
+  const parsed = testRuleRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: "Validation failed",
+      details: parsed.error.flatten().fieldErrors,
+    });
+  }
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ error: "Invalid rule id" });
+  }
+  const rule = await Rule.findById(id);
+  if (!rule) {
+    return res.status(404).json({ error: "Rule not found" });
+  }
+  const { context } = parsed.data;
+  const result = evaluateRule(rule.condition, context);
+  const truthy =
+    result !== null &&
+    result !== undefined &&
+    result !== false &&
+    result !== "" &&
+    (typeof result !== "object" ||
+      (Array.isArray(result)
+        ? result.length > 0
+        : Object.keys(result as object).length > 0));
+  const response: Record<string, unknown> = {
+    result: truthy ? result : null,
+    matched: truthy,
+    reason: explainRule(rule.condition),
+  };
+  if (rule.ruleType === "provider_selection" && typeof result === "string") {
+    response.selectedProvider = truthy ? result : null;
+  }
+  if (rule.ruleType === "quote_evaluation") {
+    response.selectedQuote = truthy ? result : null;
+  }
+  return res.json(response);
 });
 
 router.post("/", async (req: Request, res: Response) => {

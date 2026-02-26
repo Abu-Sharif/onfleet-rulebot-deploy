@@ -10,7 +10,7 @@ import { extractRuleFromMessages } from "../services/ruleExtract";
 import {
   validateRule,
   explainRule,
-  testRuleOnSampleData,
+  getUsedPaths,
 } from "../services/ruleEngine";
 
 const router = Router();
@@ -118,7 +118,7 @@ router.post("/:id/generate-rule", async (req: Request, res: Response) => {
       valid: false,
       errors: [extracted.error],
       explanation: null,
-      sampleResults: null,
+      usedPaths: null,
       ruleType: null,
       condition: null,
       action: null,
@@ -133,7 +133,7 @@ router.post("/:id/generate-rule", async (req: Request, res: Response) => {
       valid: false,
       errors: validation.errors,
       explanation: null,
-      sampleResults: null,
+      usedPaths: null,
       ruleType: rule.ruleType,
       condition: rule.condition,
       action: rule.action,
@@ -142,12 +142,12 @@ router.post("/:id/generate-rule", async (req: Request, res: Response) => {
     });
   }
   const explanation = explainRule(rule.condition);
-  const sampleResults = testRuleOnSampleData(rule.condition, rule.ruleType);
+  const usedPaths = getUsedPaths(rule.condition);
   return res.json({
     valid: true,
     errors: [],
     explanation,
-    sampleResults,
+    usedPaths,
     ruleType: rule.ruleType,
     condition: rule.condition,
     action: rule.action,

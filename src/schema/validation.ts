@@ -52,6 +52,11 @@ export const evaluateRequestSchema = z.object({
 });
 export type EvaluateRequestBody = z.infer<typeof evaluateRequestSchema>;
 
+export const testRuleRequestSchema = z.object({
+  context: z.record(z.unknown()),
+});
+export type TestRuleRequestBody = z.infer<typeof testRuleRequestSchema>;
+
 export const jsonLogicSchema = z.record(z.unknown());
 export type JsonLogic = z.infer<typeof jsonLogicSchema>;
 
